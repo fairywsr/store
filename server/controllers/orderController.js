@@ -1,3 +1,4 @@
+import { response } from "express";
 import database from "../database/db.js";
 import ErrorHandler from "../middlewares/ApiError.js";
 import { asyncHandler } from "../middlewares/asyncHandler.js";
@@ -30,7 +31,7 @@ export const placeNewOrder = asyncHandler(async (req, res) => {
 
   const items = Array.isArray(orderedItems)
     ? orderedItems
-    : JSON.stringify(orderedItems);
+    : JSON.parse(orderedItems);
 
   if (!items || items.length === 0) {
     throw new ErrorHandler("Cart is Empty", 400);
@@ -82,8 +83,8 @@ export const placeNewOrder = asyncHandler(async (req, res) => {
     );
   });
 
-  const tax_price = 0.0;
-  const shipping_Price = 2;
+  const tax_price = 0.18;
+  const shipping_Price = total_price >= 50 ? 0 : 2;
   total_price = Math.round(
     total_price + total_price * tax_price + shipping_Price
   );
@@ -208,4 +209,91 @@ GROUP BY o.id, s.id
     myOrders: result.rows,
   });
 });
-// 7: 49
+
+export const allOrders = asyncHandler(async (req, res) => {
+  const result = await database.query(`
+   SELECT o.*,
+    COALESCE(json_agg(
+      json_build_object(
+        'order_item_id', oi.id,
+                'order_id', oi.order_id,
+                'product_id', oi.product_id,
+                'quantity', oi.quantity,
+                'price', oi.price,
+                'image', oi.image,
+                'title', oi.title
+      )
+    ) FILTER (WHERE oi.id IS NOT NULL), '[]' ) AS order_items, json_build_object(
+    'full_name', s.full_name,
+        'state', s.state,
+        'city', s.city,
+        'country', s.country,
+        'address', s.address,
+        'pincode', s.pincode,
+        'phone', s.phone 
+    ) AS shipping_info
+     FROM orders o
+     LEFT JOIN order_items oi ON o.id = oi.order_id
+     LEFT JOIN shipping_info s ON o.id = s.order_id
+     GROUP BY o.id, s.id
+  `);
+
+  res.status(200).json({
+    success: true,
+    message: "All orders fetched",
+    orders: result.rows,
+  });
+});
+
+export const updateOrderStatus = asyncHandler(async (req, res) => {
+  const { status } = req.body;
+
+  if (!status) {
+    throw new ErrorHandler("Provide a valid status for order.", 400);
+  }
+
+  const { orderId } = req.params;
+  const results = await database.query(
+    `
+    SELECT * FROM orders WHERE id = $1
+    `,
+    [orderId]
+  );
+
+  if (results.rows.length === 0) {
+    throw new ErrorHandler("Invalid order ID.", 404);
+  }
+
+  const updatedOrder = await database.query(
+    `
+      UPDATE orders SET order_status = $1 WHERE id = $2 RETURNING *
+      `,
+    [status, orderId]
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Order status updated successfully.",
+    updateOrder: updatedOrder.rows[0],
+  });
+});
+
+export const deleteOrder = asyncHandler(async (req, res) => {
+  const { orderId } = req.params;
+  const results = await database.query(
+    `
+  DELETE FROM orders WHERE id = $1 RETURNING *
+  `,
+    [orderId]
+  );
+
+  if (results.rows.length === 0) {
+    throw new ErrorHandler("Invalid Order Id.", 404);
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Order deleted successfully",
+    order: results.rows[0],
+  });
+});

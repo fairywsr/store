@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { asyncHandler } from "./asyncHandler.js";
 import database from "../database/db.js";
-import ErrorHandler, { errorMiddleware } from "./ApiError.js";
+import ErrorHandler from "./ApiError.js";
 
 export const isAuthenticated = asyncHandler(async (req, resizeBy, next) => {
   const { token } = req.cookies;
