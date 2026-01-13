@@ -9,7 +9,29 @@ const popupSlice = createSlice({
     isCartOpen: false,
     isAIPopupOpen: false,
   },
-  reducers: {},
+  reducers: {
+    toggleAuthPopup(state) {
+      state.isAuthPopupOpen = !state.isAuthPopupOpen;
+    },
+    toggleSidebar(state) {
+      state.isSidebarOpen = !state.isSidebarOpen;
+    },
+    toggleSearchBar(state) {
+      state.isSearchBarOpen = !state.isSearchBarOpen;
+    },
+    toggleCart(state) {
+      state.isSearchBarOpen = !state.isCartOpen;
+    },
+    toggleAIModal(state) {
+      state.isAIPopupOpen = !state.isAIPopupOpen;
+    },
+    toggleCart(state) {
+      state.isCartOpen = !state.isCartOpen;
+    },
+    toggleAIModal(state) {
+      state.isAIPopupOpen = !state.isAIPopupOpen;
+    },
+  },
 });
 
 export const {
