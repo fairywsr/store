@@ -5,6 +5,7 @@ import {
   toggleAuthPopup,
   toggleCart,
   toggleSearchBar,
+  toggleSidebar,
 } from "../../store/slices/popupSlice";
 
 const Navbar = () => {
@@ -25,7 +26,7 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-16">
             {/* Left HamBurger Menu */}
             <button
-              onClick={() => dispatch(toggleSidebar)}
+              onClick={() => dispatch(toggleSidebar())}
               className="p-2 rounded-lg hover:bg-secondary transition-colors"
             >
               <Menu className="w-6 h-6 text-foreground" />

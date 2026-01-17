@@ -196,9 +196,6 @@ const authSlice = createSlice({
         state.isUpdatingPassword = false;
         state.authUser = action.payload;
       })
-      .addCase(resetPassword.rejected, (state) => {
-        state.isUpdatingPassword = false;
-      })
       .addCase(updatePassword.pending, (state) => {
         state.isUpdatingPassword = true;
       })
