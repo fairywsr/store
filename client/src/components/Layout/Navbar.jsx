@@ -5,6 +5,7 @@ import {
   toggleAuthPopup,
   toggleCart,
   toggleSearchBar,
+  toggleSidebar,
 } from "../../store/slices/popupSlice";
 
 const Navbar = () => {
@@ -25,7 +26,7 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-16">
             {/* Left HamBurger Menu */}
             <button
-              onClick={() => dispatch(toggleSidebar)}
+              onClick={() => dispatch(toggleSidebar())}
               className="p-2 rounded-lg hover:bg-secondary transition-colors"
             >
               <Menu className="w-6 h-6 text-foreground" />
@@ -50,7 +51,7 @@ const Navbar = () => {
 
               {/* Search overlay */}
               <button
-                onClick={dispatch(toggleSearchBar())}
+                onClick={() => dispatch(toggleSearchBar())}
                 className="p-2 rounded-lg hover:bg-secondary transition-colors"
               >
                 <Search className="w-5 h-5 text-foreground" />
@@ -58,7 +59,7 @@ const Navbar = () => {
 
               {/* user Profile */}
               <button
-                onClick={dispatch(toggleAuthPopup())}
+                onClick={() => dispatch(toggleAuthPopup())}
                 className="p-2 rounded-lg hover:bg-secondary transition-colors"
               >
                 <User className="w-5 h-5 text-foreground" />
@@ -66,7 +67,7 @@ const Navbar = () => {
 
               {/* Cart */}
               <button
-                onClick={dispatch(toggleCart())}
+                onClick={() => dispatch(toggleCart())}
                 className="relative p-2 rounded-lg hover:bg-secondary transition-colors"
               >
                 <ShoppingCart className="w-5 h-5 text-foreground" />
