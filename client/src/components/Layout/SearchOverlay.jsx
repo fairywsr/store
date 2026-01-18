@@ -12,59 +12,59 @@ const SearchOverlay = () => {
 
   if (!isSearchBarOpen) return null;
 
-  // handleSearch
   const handleSearch = () => {
-    if (searchQuery.trim() !== "") {
+    if (searchQuery.trim()) {
       dispatch(toggleSearchBar());
       navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
     }
   };
-  console.log("handleSearch type:", typeof handleSearch);
+
   return (
-    <>
-      <div className="flex inset-0 z-50">
-        {/* GLASS Backdrop */}
-        <div className="absolute inset-0 backdrop-blur-md bg-[hsla(var(--glass-bg))]">
-          {/* Search Container */}
-          <div className="relative z-10 animate-slide-in-top">
-            <div className="glass-panel m-6 max-w-2xl ma-auto">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-primary">
-                  Search Products
-                </h2>
-                <button
-                  onClick={() => dispatch(toggleSearchBar())}
-                  className="p-2 rounded-lg glass-card hover:glow-on-hover animate-smooth"
-                >
-                  <X className="w-5 h-5 text-primary" />
-                </button>
-              </div>
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        onClick={() => dispatch(toggleSearchBar())}
+      />
 
-              <div className="relative">
-                {/* search Icon Button */}
-                <button
-                  onClick={handleSearch}
-                  className="absolute left-4 top1/2 transform -translate-t-1/2 w-5 h-5 text-muted-foreground"
-                >
-                  <Search className="text-white" />
-                </button>
-
-                {/* Input for search */}
-                <input
-                  type="text"
-                  placeholder="Search for products..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                  className="e-full pl-12 pr-4 py-4 bg-secondary border border-border rounded-lg focus:outline--none text-foreground placeholder-muted-foreground"
-                  autoCorrect
-                />
-              </div>
-            </div>
+      {/* Search Box */}
+      <div className="relative z-10 w-full max-w-xl mx-4 animate-slide-in-top">
+        <div className="rounded-2xl border border-white/20 bg-background/80 backdrop-blur-xl shadow-2xl p-6">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-foreground">
+              Search Products
+            </h2>
+            <button
+              onClick={() => dispatch(toggleSearchBar())}
+              className="p-2 rounded-full hover:bg-secondary transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
+
+          {/* Search Input */}
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+
+            <input
+              type="text"
+              placeholder="Search for products..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+              autoFocus
+              className="w-full pl-12 pr-4 py-3 rounded-xl bg-secondary border border-border focus:outline-none focus:ring-2 focus:ring-primary text-foreground placeholder-muted-foreground"
+            />
+          </div>
+
+          {/* Hint */}
+          <p className="mt-3 text-xs text-muted-foreground text-right">
+            Press <span className="font-medium">Enter</span> to search
+          </p>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

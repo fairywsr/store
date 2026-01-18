@@ -51,7 +51,7 @@ const Navbar = () => {
 
               {/* Search overlay */}
               <button
-                onClick={dispatch(toggleSearchBar())}
+                onClick={() => dispatch(toggleSearchBar())}
                 className="p-2 rounded-lg hover:bg-secondary transition-colors"
               >
                 <Search className="w-5 h-5 text-foreground" />
@@ -59,7 +59,7 @@ const Navbar = () => {
 
               {/* user Profile */}
               <button
-                onClick={dispatch(toggleAuthPopup())}
+                onClick={() => dispatch(toggleAuthPopup())}
                 className="p-2 rounded-lg hover:bg-secondary transition-colors"
               >
                 <User className="w-5 h-5 text-foreground" />
@@ -67,7 +67,7 @@ const Navbar = () => {
 
               {/* Cart */}
               <button
-                onClick={dispatch(toggleCart())}
+                onClick={() => dispatch(toggleCart())}
                 className="relative p-2 rounded-lg hover:bg-secondary transition-colors"
               >
                 <ShoppingCart className="w-5 h-5 text-foreground" />
