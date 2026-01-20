@@ -79,11 +79,11 @@ export const forgetPassword = createAsyncThunk(
 // resetPassword
 export const resetPassword = createAsyncThunk(
   "auth/resetPassword",
-  async ({ token, newPassword, confirmNewPassword }, thunkApi) => {
+  async ({ token, password, confirmPassword }, thunkApi) => {
     try {
       const res = await axiosInstance.put(`/auth/password-reset/${token}`, {
-        newPassword,
-        confirmNewPassword,
+        password,
+        confirmPassword,
       });
       toast.success(res.data.message);
       return res.data.user;

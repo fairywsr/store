@@ -27,7 +27,7 @@ const ProfilePanel = () => {
   useEffect(() => {
     if (authUser) {
       setName(authUser.name || "");
-      setEmai(authUser.email || "");
+      setEmail(authUser.email || "");
     }
   }, [authUser]);
 

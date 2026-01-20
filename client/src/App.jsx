@@ -37,6 +37,7 @@ const App = () => {
             <LoginModal />
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/profile" element={<ProfilePanel />} />
               <Route path="/password-reset/:token" element={<Index />} />
               <Route path="/products" element={<Products />} />
               <Route path="/product/:id" element={<ProductDetail />} />
