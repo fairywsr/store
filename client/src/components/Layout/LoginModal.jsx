@@ -194,8 +194,48 @@ const LoginModal = () => {
               type="submit"
               disabled={isLoading}
               className={`w-full py-3 gradient-primary flex justify-center items-center gap-2 text-primary-foreground rounded-lg font-semibold animate-smooth ${isLoading ? "opicity-70 cursor-not-allowed" : "hover:glow-on-hover"}`}
-            ></button>
+            >
+              {isLoading ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>
+                    {mode === "reset"
+                      ? "Reseting Password..."
+                      : mode === "signUp"
+                        ? "Signing up..."
+                        : mode === "forgot"
+                          ? "Requesting For Email..."
+                          : "Login in..."}
+                  </span>
+                </>
+              ) : mode === "reset" ? (
+                "Reset Password"
+              ) : mode === "Signup" ? (
+                "Create Account"
+              ) : mode === "forgot" ? (
+                "Send Reset Email"
+              ) : (
+                " Log In"
+              )}
+            </button>
           </form>
+
+          {/* Mode Toggle */}
+          {["signIn", "logIn"].includes(mode) && (
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode((prev) => (prev === "signUp" ? "logIn" : "signUp"));
+                }}
+                className="text-primary hover:text-accent animate-smooth"
+              >
+                {node === "signUp"
+                  ? "Already have an account? Login"
+                  : "Don't have an account? Sign up"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </>
