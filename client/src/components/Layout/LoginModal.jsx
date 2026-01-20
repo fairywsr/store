@@ -38,8 +38,6 @@ const LoginModal = () => {
   const handlesubmit = (e) => {
     e.preventDefault();
 
-    const data = new FormData();
-
     data.append("email", formData.email);
     data.append("password", formData.password);
     if (mode === "signUp") {
@@ -65,7 +63,9 @@ const LoginModal = () => {
     );
     return;
   }
+
   if (mode === "signUp") {
+    const data = new FormData();
     dispatch(register(data));
   } else {
     dispatch(login(data));
