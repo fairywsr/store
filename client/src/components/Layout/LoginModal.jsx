@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Mail, Lock, User } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toggleAuthPopup } from "../../store/slices/popupSlice";
 import {
   forgetPassword,
@@ -20,7 +20,7 @@ const LoginModal = () => {
 
   // MODES: signUp | logIn | forgot | reset
   const [mode, setMode] = useState("logIn");
-
+  const navigate = useNavigate("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -28,19 +28,16 @@ const LoginModal = () => {
     confirmPassword: "",
   });
 
-  /* ================================
-     Detect reset password URL
-  ================================= */
+  //  Detect reset password URL
+
   useEffect(() => {
     if (location.pathname.startsWith("/password-reset/")) {
       setMode("reset");
       dispatch(toggleAuthPopup());
+      navigate("/profile");
     }
   }, [location.pathname, dispatch]);
 
-  /* ================================
-     Handle Submit
-  ================================= */
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -49,6 +46,7 @@ const LoginModal = () => {
       data.append("name", formData.name);
       data.append("email", formData.email);
       data.append("password", formData.password);
+      console.log("console register", dispatch(register(data)));
       dispatch(register(data));
       return;
     }
@@ -80,9 +78,8 @@ const LoginModal = () => {
     }
   };
 
-  /* ================================
-     Reset form after login/signup
-  ================================= */
+  //  Reset form after login/signup
+
   useEffect(() => {
     if (authUser) {
       setFormData({

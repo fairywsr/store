@@ -23,7 +23,7 @@ export const registerUser = asyncHandler(async (req, res) => {
   const userAlreadyExist = await database.query(
     `
         SELECT * FROM users WHERE email = $1`,
-    [email]
+    [email],
   );
 
   if (userAlreadyExist.rows.length > 0) {
@@ -35,7 +35,7 @@ export const registerUser = asyncHandler(async (req, res) => {
   //   way 1 -------- safe
   const user = await database.query(
     "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING *",
-    [name, email, hashedPassword]
+    [name, email, hashedPassword],
   );
 
   //   way 2 -------- unSafe
@@ -116,10 +116,10 @@ export const forgetPassword = asyncHandler(async (req, res) => {
     `
     UPDATE users SET reset_password_token = $1, reset_password_expire = to_timestamp($2) WHERE email = $3
     `,
-    [hashedToken, resetPasswordExpireTime / 1000, email]
+    [hashedToken, resetPasswordExpireTime / 1000, email],
   );
 
-  const resetPasswordUrl = `${frontendUrl}/password/reset/${resetToken}`;
+  const resetPasswordUrl = `${frontendUrl}/password-reset/${resetToken}`;
 
   const message = passwordreset(resetPasswordUrl);
 
@@ -137,7 +137,7 @@ export const forgetPassword = asyncHandler(async (req, res) => {
     await database.query(
       `UPDATE users SET reset_password_token = NULL,
        reset_password_expire = NULL WHERE email = $1`,
-      [email]
+      [email],
     );
 
     throw new ErrorHandler("Email could not be sent", 500);
@@ -155,7 +155,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
     `
      SELECT * FROM users WHERE reset_password_token = $1 AND reset_password_expire > now() 
     `,
-    [resetPasswordToken]
+    [resetPasswordToken],
   );
 
   if (user.rows.length === 0) {
@@ -175,7 +175,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
   const updateUser = await database.query(
     `UPDATE users SET password = $1, reset_password_token = NULL,  reset_password_expire = NULL WHERE id = $2 RETURNING *`,
-    [hashedPassword, user.rows[0].id]
+    [hashedPassword, user.rows[0].id],
   );
 
   sendToken(updateUser.rows[0], 200, "Password reset successfully", res);
@@ -189,7 +189,7 @@ export const updatePassword = asyncHandler(async (req, res) => {
 
   const isPasswordMatch = await bcrypt.compare(
     currentPassword,
-    req.user.password
+    req.user.password,
   );
 
   if (!isPasswordMatch) {
@@ -246,7 +246,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
         folder: "Ecommerce_Avatars",
         width: 150,
         crop: "scale",
-      }
+      },
     );
     avatarData = {
       public_id: newProfileImage.public_id,
@@ -259,12 +259,12 @@ export const updateProfile = asyncHandler(async (req, res) => {
   if (Object.keys(avatarData).length === 0) {
     user = await database.query(
       `UPDATE users SET name = $1, email = $2 WHERE id = $3 RETURNING *`,
-      [name, email, req.user.id]
+      [name, email, req.user.id],
     );
   } else {
     user = await database.query(
       `UPDATE users SET name = $1, email = $2, avatar = $3 WHERE id = $4 RETURNING *`,
-      [name, email, avatarData, req.user.id]
+      [name, email, avatarData, req.user.id],
     );
   }
 

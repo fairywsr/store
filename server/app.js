@@ -17,10 +17,10 @@ config({ path: ".env" });
 
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL, process.env.FRONTEND_ADMIN_URL],
+    origin: ["http://localhost:5173", process.env.FRONTEND_ADMIN_URL],
     methods: ["GET", "POST", "PUT", "Delete"],
     credentials: true,
-  })
+  }),
 );
 
 app.post(
@@ -34,7 +34,7 @@ app.post(
         req,
         body,
         signature,
-        process.env.STRIPE_WEBHOOK_SECRET
+        process.env.STRIPE_WEBHOOK_SECRET,
       );
     } catch (error) {
       return res.status(400).send(`webhook Error: ${error.message || error}`);
@@ -50,14 +50,14 @@ app.post(
           `
           UPDATE payments SET payment_status = $1 WHERE payment_intent_id = $2 RETURNING *
           `,
-          [updatedPaymentStatus, paymentIntent_client_secret]
+          [updatedPaymentStatus, paymentIntent_client_secret],
         );
 
         await database.query(
           `
             UPDATE orders SET paid_at = NOW() WHERE ID + $1 RETURNING *
             `,
-          [paymentTableUpdateResult.rows[0].order_id]
+          [paymentTableUpdateResult.rows[0].order_id],
         );
 
         // reduce stock for each product
@@ -65,14 +65,14 @@ app.post(
 
         const { rows: orderedItems } = await database.query(
           ` SELECT product_id quantity FROM order_items WHERE order_id = $1 `,
-          [orderId]
+          [orderId],
         );
 
         // for each order item, reduce the product stock
         for (const item of orderItems) {
           await database.query(
             `UPDATE products SET stock = stock - $1 WHERE id = $2`,
-            [item.quantity, item.product_id]
+            [item.quantity, item.product_id],
           );
         }
       } catch (error) {
@@ -84,7 +84,7 @@ app.post(
     res.status(200).send({
       received: true,
     });
-  }
+  },
 );
 
 app.use(cookieParser());
@@ -95,7 +95,7 @@ app.use(
   fileUpload({
     tempFileDir: "./uploads",
     useTempFiles: true,
-  })
+  }),
 );
 
 app.use("/api/v1/auth", userRouter);
