@@ -20,12 +20,6 @@ const popupSlice = createSlice({
       state.isSearchBarOpen = !state.isSearchBarOpen;
     },
     toggleCart(state) {
-      state.isSearchBarOpen = !state.isCartOpen;
-    },
-    toggleAIModal(state) {
-      state.isAIPopupOpen = !state.isAIPopupOpen;
-    },
-    toggleCart(state) {
       state.isCartOpen = !state.isCartOpen;
     },
     toggleAIModal(state) {
@@ -41,4 +35,5 @@ export const {
   toggleCart,
   toggleAIModal,
 } = popupSlice.actions;
+
 export default popupSlice.reducer;

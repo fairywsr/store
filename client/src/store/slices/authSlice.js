@@ -35,7 +35,7 @@ export const login = createAsyncThunk("auth/login", async (data, thunkApi) => {
 // get user
 export const getUser = createAsyncThunk("auth/getUser", async (_, thunkApi) => {
   try {
-    const res = await axiosInstance.get("/me");
+    const res = await axiosInstance.get("/auth/me");
     return res.data.user;
   } catch (error) {
     return thunkApi.rejectWithValue(
@@ -47,8 +47,8 @@ export const getUser = createAsyncThunk("auth/getUser", async (_, thunkApi) => {
 // logout
 export const logout = createAsyncThunk("auth/logout", async (_, thunkApi) => {
   try {
-    const res = await axiosInstance.get("/logout");
-    thunkApi.dispatch(toggleAuthPopup);
+    const res = await axiosInstance.get("/auth/logout");
+    thunkApi.dispatch(toggleAuthPopup());
     return null;
   } catch (error) {
     toast.error(error.response.data.message);
@@ -174,7 +174,7 @@ const authSlice = createSlice({
         state.authUser = null;
       })
       .addCase(logout.fulfilled, (state, action) => {
-        state.authUser = {};
+        state.authUser = null;
       })
       .addCase(logout.rejected, (state, action) => {
         state.authUser = state.authUser;

@@ -93,7 +93,7 @@ const LoginModal = () => {
 
   const isLoading = isSigningUp || isLoggingIn || isRequestingForToken;
 
-  if (!isAuthPopupOpen) return null;
+  if (!isAuthPopupOpen || authUser) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
