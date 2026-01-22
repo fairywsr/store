@@ -1,8 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
-import { toggleAIModel } from "../slices/popupSlice";
-import { act } from "react";
+import { toggleAIModal } from "./popupSlice";
 
 export const fetchAllProducts = createAsyncThunk(
   "/product/fetchAll",
@@ -27,7 +26,7 @@ export const fetchAllProducts = createAsyncThunk(
       if (search) params.append("search", search);
       if (page) params.append("page", page);
 
-      const res = await axiosInstance.get(`/product?${params.toString()}`);
+      const res = await axiosInstance.get(`/product/?${params.toString()}`);
 
       return res.data;
     } catch (error) {
@@ -53,7 +52,7 @@ export const fetchproductdetails = createAsyncThunk(
 );
 export const postProductReviews = createAsyncThunk(
   "post-product-reviews",
-  async (productId, review) => {
+  async ({ productId, review }, thunkAPI) => {
     try {
       const res = await axiosInstance.put(
         `/product/post-new-review/${productId}`,
@@ -71,7 +70,7 @@ export const postProductReviews = createAsyncThunk(
 );
 export const deleteProductReviews = createAsyncThunk(
   "delete-product-reviews",
-  async (productId, reviewId) => {
+  async ({ productId, reviewId }, thunkAPI) => {
     try {
       const res = await axiosInstance.delete(
         `/product/delete-review/${productId}`,
@@ -90,17 +89,24 @@ export const fetchproductWithAI = createAsyncThunk(
   "product-ai-search",
   async (userPrompt, thunkAPI) => {
     try {
-      const res = await axiosInstance.post(`/product/ai-search`, userPrompt);
-      thunkAPI.dispatch(toggleAIModel());
+      const res = await axiosInstance.post("/product/ai-search", {
+        userPrompt,
+      });
+
+      thunkAPI.dispatch(toggleAIModal());
       return res.data;
     } catch (error) {
-      toast.error(error.response.data.message);
-      return thunkAPI.rejectWithValue(
-        error.response.data.message || "Failed to fetch filtered AI product",
-      );
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to fetch filtered AI product";
+
+      toast.error(message);
+      return thunkAPI.rejectWithValue(message);
     }
   },
 );
+
 const productSlice = createSlice({
   name: "product",
   initialState: {
@@ -117,15 +123,15 @@ const productSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchAllProducts.pending, () => {
+      .addCase(fetchAllProducts.pending, (state) => {
         state.loading = true;
       })
       .addCase(fetchAllProducts.fulfilled, (state, action) => {
         state.loading = false;
-        (((state.products = action.payload.products),
-        (state.newProducts = action.payload.newProducts),
-        (state.topRatedProducts = action.payload.topRatedProducts)),
-          (state.totalProducts = action.payload.totalProducts));
+        state.products = action.payload.products;
+        state.newProducts = action.payload.newProducts;
+        state.topRatedProducts = action.payload.topRatedProducts;
+        state.totalProducts = action.payload.totalProducts;
       })
       .addCase(fetchAllProducts.rejected, () => {
         state.loading = false;
@@ -136,7 +142,7 @@ const productSlice = createSlice({
       .addCase(fetchproductdetails.fulfilled, (state, action) => {
         state.loading = false;
         state.productDetails = action.payload;
-        state.productDetails = action.payload.reviews;
+        state.productReviews = action.payload.reviews;
       })
       .addCase(fetchproductdetails.rejected, () => {
         state.loading = false;

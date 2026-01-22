@@ -9,7 +9,7 @@ const cartSlice = createSlice({
   },
   reducers: {
     addToCart(state, action) {
-      const { product, quantity } = axios.payload;
+      const { product, quantity } = action.payload;
 
       const existingItem = state.cart.find(
         (item) => item.product.id === product.id,
@@ -23,7 +23,7 @@ const cartSlice = createSlice({
     },
     removeFromCart(state, action) {
       state.cart = state.cart.filter(
-        (item) => item.product.id !== act.payload.id,
+        (item) => item.product.id !== action.payload,
       );
     },
     updateCartQuantity(state, action) {
@@ -31,7 +31,7 @@ const cartSlice = createSlice({
         (item) => item.product.id === action.payload.id,
       );
       if (item) {
-        item.quantity += action.payload.quantity;
+        item.quantity = action.payload.quantity;
       }
     },
     clearCart(state) {

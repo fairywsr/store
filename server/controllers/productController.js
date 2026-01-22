@@ -405,6 +405,7 @@ export const deleteReview = asyncHandler(async (req, res) => {
 });
 
 export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
+  console.log(req.body);
   const { userPrompt } = req.body;
 
   if (!userPrompt) {
