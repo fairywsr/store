@@ -32,8 +32,8 @@ const ProfilePanel = () => {
   }, [authUser]);
 
   // password
-  const [showtPassword, setShowpassword] = useState("");
-  const [currentPassword, setCurrentpassword] = useState("");
+  const [showPassword, setShowPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -52,11 +52,12 @@ const ProfilePanel = () => {
   };
 
   const handleUpdatePassword = () => {
-    const formData = new FormData();
-    formData.append("currentPassword", currentPassword);
-    formData.append("newPassword", newPassword);
-    formData.append("confirmPassword", confirmPassword);
-    dispatch(updatePassword());
+    const data = {
+      currentPassword,
+      newPassword,
+      confirmNewPassword: confirmPassword,
+    };
+    dispatch(updatePassword(data));
   };
 
   if (!isAuthPopupOpen || !authUser) return null;
@@ -64,7 +65,7 @@ const ProfilePanel = () => {
     <>
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-sm-40"
-        onClick={() => dispatch(toggleSearchBar())}
+        onClick={() => dispatch(toggleAuthPopup())}
       />
 
       {/* ProfilePannel */}
@@ -124,14 +125,20 @@ const ProfilePanel = () => {
                 />
               </label>
               <button
+                type="button"
                 onClick={handleUpdateProfile}
-                className="flex justify-center items-center space-x-3 p-3 rounded-lg glass-card hover:glow-on-hover animate-smooth group w-full"
+                disabled={isUpdatingProfile}
+                className={`flex justify-center items-center space-x-3 p-3 rounded-lg glass-card w-full
+    ${
+      isUpdatingProfile
+        ? "cursor-not-allowed opacity-60"
+        : "hover:glow-on-hover animate-smooth group"
+    }
+  `}
               >
                 {isUpdatingProfile ? (
                   <>
-                    <div
-                      className={`w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin`}
-                    />
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     <span>Updating Profile...</span>
                   </>
                 ) : (
@@ -147,36 +154,38 @@ const ProfilePanel = () => {
               Update Password
             </h3>
             <input
-              type={showtPassword ? "text" : "password"}
+              type={showPassword ? "text" : "password"}
               placeholder="Current Password"
               value={currentPassword}
-              onChange={(e) => setCurrentpassword(e.target.value)}
+              onChange={(e) => setCurrentPassword(e.target.value)}
               className="w-full p-2 rounded border border-border bg-secondary text-foreground"
             />
             <input
-              type={showtPassword ? "text" : "password"}
+              type={showPassword ? "text" : "password"}
               placeholder="new Password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full p-2 rounded border border-border bg-secondary text-foreground"
             />
             <input
-              type={showtPassword ? "text" : "password"}
+              type={showPassword ? "text" : "password"}
               placeholder="Confirm Password"
-              value={newPassword}
+              value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full p-2 rounded border border-border bg-secondary text-foreground"
             />
+            {/* show hide password */}
             <button
-              onClick={() => setShowpassword(showtPassword)}
+              onClick={() => setShowPassword((prev) => !prev)}
               className="text-xs text-muted-foreground flex items-center gap-1"
+              type="button"
             >
-              {showtPassword ? (
+              {showPassword ? (
                 <EyeOff className="w-4 h-4 text-primary" />
               ) : (
                 <Eye className="w-4 h-4 text-primary" />
               )}
-              {showtPassword ? "hide" : "Show"} Passwords
+              {showPassword ? "Hide" : "Show"} Passwords
             </button>
 
             <button
