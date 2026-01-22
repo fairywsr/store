@@ -26,7 +26,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import { getUser } from "./store/slices/authSlice";
 import { Loader } from "lucide-react";
-import { fetchAIFilteredProducts } from "../../server/controllers/productController";
+import { fetchAllProducts } from "./store/slices/productSlice";
 
 const App = () => {
   const { authUser, isCheckingAuth } = useSelector((state) => state.auth);
@@ -37,7 +37,16 @@ const App = () => {
   }, [getUser]);
 
   useEffect(() => {
-    dispatch(fetchAIFilteredProducts());
+    dispatch(
+      fetchAllProducts({
+        category: "",
+        price: "0-10000",
+        search: "",
+        ratings: "",
+        availability: "",
+        page: 1,
+      }),
+    );
   }, []);
 
   const { products } = useSelector((state) => state.product);
