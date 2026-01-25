@@ -133,10 +133,10 @@ const productSlice = createSlice({
         state.topRatedProducts = action.payload.topRatedProducts;
         state.totalProducts = action.payload.totalProducts;
       })
-      .addCase(fetchAllProducts.rejected, () => {
+      .addCase(fetchAllProducts.rejected, (state) => {
         state.loading = false;
       })
-      .addCase(fetchproductdetails.pending, () => {
+      .addCase(fetchproductdetails.pending, (state) => {
         state.loading = true;
       })
       .addCase(fetchproductdetails.fulfilled, (state, action) => {
@@ -144,7 +144,7 @@ const productSlice = createSlice({
         state.productDetails = action.payload;
         state.productReviews = action.payload.reviews;
       })
-      .addCase(fetchproductdetails.rejected, () => {
+      .addCase(fetchproductdetails.rejected, (state) => {
         state.loading = false;
       })
       .addCase(postProductReviews.pending, (state) => {
