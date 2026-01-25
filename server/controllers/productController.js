@@ -77,18 +77,16 @@ export const fetchAllProducts = asyncHandler(async (req, res) => {
   }
 
   // # filter products by price
-  if (price) {
+  if (price && price.includes("-")) {
     const [minPrice, maxPrice] = price.split("-");
-    if (minPrice && maxPrice) {
-      conditions.push(`price BETWEEN $${index} AND $${index + 1}`);
-      values.push(minPrice, maxPrice);
-      index += 2;
-    }
+    conditions.push(`price BETWEEN $${index} AND $${index + 1}`);
+    values.push(Number(minPrice), Number(maxPrice));
+    index += 2;
   }
 
   // # filter products by category
   if (category) {
-    conditions.push(`category ILike $${index}`);
+    conditions.push(`category ILIKE $${index}`);
     values.push(`%${category}%`);
     index++;
   }
@@ -103,11 +101,11 @@ export const fetchAllProducts = asyncHandler(async (req, res) => {
   //# add search query
   if (search) {
     conditions.push(
-      `(p.name ILIKE $${index} OR p.description ILIKE $${index})`,
+      `(p.name ILIKE $${index} OR p.description ILIKE $${index + 1})`,
     );
     values.push(`%${index}%`);
-    values.push(`%${search}`);
-    index++;
+    values.push(`%${search}%`);
+    index += 2;
   }
 
   const whereClause = conditions.length

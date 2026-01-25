@@ -46,6 +46,7 @@ productRouter.delete(
   isAuthenticated,
   deleteReview,
 );
+
 productRouter.post("/ai-search", isAuthenticated, fetchAIFilteredProducts);
 export default productRouter;
 // 11: 13

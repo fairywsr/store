@@ -72,9 +72,11 @@ const ReviewsContainer = ({ product, productReviews }) => {
 
                 <div className="flex-1">
                   <div className="flex items-center space-x-4 mb-2">
+                    {/* reviewer name */}
                     <h4 className="font-semibold text-foreground">
                       {review?.reviewer?.name}
                     </h4>
+                    {/* review starts */}
                     <div className="flex">
                       {[...Array(5)].map((_, i) => {
                         return (
@@ -86,15 +88,35 @@ const ReviewsContainer = ({ product, productReviews }) => {
                       })}
                     </div>
                   </div>
-
+                  {/* review comment */}
                   <p className="text-muted-foreground mb-2">{review.comment}</p>
+                  {/* // delete Review button */}
+                  {authUser?.id === review.reviewer?.id && (
+                    <button
+                      onClick={() =>
+                        dispatch(deleReview(product.id, review.review_id))
+                      }
+                      className="my-6 flex items-center space-x-3 p-3 rounded-lg glass-card hover:glow-on-hover text-destructive hover:text-destructive-foreground group"
+                    >
+                      {isReviewDeleting ? (
+                        <>
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin">
+                            {" "}
+                            <span>Deleting Review...</span>
+                          </div>
+                        </>
+                      ) : (
+                        <span>Delete Review</span>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        ""
+        <p>No review yet. Be the first one to review this product.</p>
       )}
     </>
   );
