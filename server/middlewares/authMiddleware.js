@@ -3,7 +3,7 @@ import { asyncHandler } from "./asyncHandler.js";
 import database from "../database/db.js";
 import ErrorHandler from "./ApiError.js";
 
-export const isAuthenticated = asyncHandler(async (req, resizeBy, next) => {
+export const isAuthenticated = asyncHandler(async (req, res, next) => {
   const { token } = req.cookies;
 
   if (!token) {
@@ -16,7 +16,7 @@ export const isAuthenticated = asyncHandler(async (req, resizeBy, next) => {
 
   const user = await database.query(
     "SELECT * FROM users WHERE id = $1 LIMIT 1",
-    [decodedToken.id]
+    [decodedToken.id],
   );
 
   console.log(`auth function user id ${user}`);
@@ -31,8 +31,8 @@ export const authorizedRoles = (...roles) => {
       return next(
         new ErrorHandler(
           `Role: ${req.user.role} is not allowed to access this resource.`,
-          403
-        )
+          403,
+        ),
       );
     }
     next();

@@ -20,31 +20,32 @@ productRouter.post(
   "/admin/create",
   isAuthenticated,
   authorizedRoles("Admin"),
-  createProduct
+  createProduct,
 );
 productRouter.get("/", fetchAllProducts);
 productRouter.put(
   "/admin/product-update/:productId",
   isAuthenticated,
   authorizedRoles("Admin"),
-  updateProduct
+  updateProduct,
 );
 productRouter.delete(
   "/admin/product-delete/:productId",
   isAuthenticated,
   authorizedRoles("Admin"),
-  deleteProduct
+  deleteProduct,
 );
 productRouter.get("/singleproduct/:productId", fetchSingleProduct);
 productRouter.put(
   "/post-new-review/:productId",
   isAuthenticated,
-  postProductReview
+  postProductReview,
 );
 productRouter.delete(
   "/delete-review/:productId",
   isAuthenticated,
-  deleteReview
+  deleteReview,
 );
+
 productRouter.post("/ai-search", isAuthenticated, fetchAIFilteredProducts);
 export default productRouter;

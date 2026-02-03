@@ -44,7 +44,7 @@ export const createProduct = asyncHandler(async (req, res) => {
       stock,
       JSON.stringify(uploadImages),
       created_by,
-    ]
+    ],
   );
 
   res.status(201).json({
@@ -77,18 +77,16 @@ export const fetchAllProducts = asyncHandler(async (req, res) => {
   }
 
   // # filter products by price
-  if (price) {
+  if (price && price.includes("-")) {
     const [minPrice, maxPrice] = price.split("-");
-    if (minPrice && maxPrice) {
-      conditions.push(`price BETWEEN $${index} AND $${index + 1}`);
-      values.push(minPrice, maxPrice);
-      index += 2;
-    }
+    conditions.push(`price BETWEEN $${index} AND $${index + 1}`);
+    values.push(Number(minPrice), Number(maxPrice));
+    index += 2;
   }
 
   // # filter products by category
   if (category) {
-    conditions.push(`category ILike $${index}`);
+    conditions.push(`category ILIKE $${index}`);
     values.push(`%${category}%`);
     index++;
   }
@@ -103,11 +101,11 @@ export const fetchAllProducts = asyncHandler(async (req, res) => {
   //# add search query
   if (search) {
     conditions.push(
-      `(p.name ILIKE $${index} OR p.description ILIKE $${index})`
+      `(p.name ILIKE $${index} OR p.description ILIKE $${index + 1})`,
     );
     values.push(`%${index}%`);
-    values.push(`%${search}`);
-    index++;
+    values.push(`%${search}%`);
+    index += 2;
   }
 
   const whereClause = conditions.length
@@ -117,7 +115,7 @@ export const fetchAllProducts = asyncHandler(async (req, res) => {
   // Get count of filtered products
   const totalProductsResult = await database.query(
     `SELECT COUNT(*) FROM products p ${whereClause}`,
-    values
+    values,
   );
 
   const totalProducts = parseInt(totalProductsResult.rows[0].count);
@@ -202,7 +200,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
     `
     UPDATE products SET name = $1, description = $2, price = $3, category = $4, stock = $5 WHERE id = $6 RETURNING *
     `,
-    [name, description, price / 282, category, stock, productId]
+    [name, description, price / 282, category, stock, productId],
   );
 
   res.status(200).json({
@@ -227,7 +225,7 @@ export const deleteProduct = asyncHandler(async (req, res) => {
 
   const deleteResult = await database.query(
     `DELETE FROM products WHERE id = $1 RETURNING *`,
-    [productId]
+    [productId],
   );
 
   if (deleteResult.rows.length === 0) {
@@ -274,7 +272,7 @@ export const fetchSingleProduct = asyncHandler(async (req, res) => {
     WHERE p.id = $1
     GROUP BY p.id
     `,
-    [productId]
+    [productId],
   );
 
   res.status(200).json({
@@ -318,7 +316,7 @@ export const postProductReview = asyncHandler(async (req, res) => {
     `
     SELECT * FROM products WHERE id = $1
     `,
-    [productId]
+    [productId],
   );
 
   if ((await product).rows.length === 0) {
@@ -329,20 +327,20 @@ export const postProductReview = asyncHandler(async (req, res) => {
     `
        SELECT * FROM reviews WHERE product_id = $1 AND user_id = $2
     `,
-    [productId, req.user.id]
+    [productId, req.user.id],
   );
 
   let review;
   if (isAlreadyReviewed.rows.length > 0) {
     review = await database.query(
       `UPDATE reviews SET rating = $1, comment = $2 WHERE prroduct_id = $3 AND user_id = $4 RETURNING *`,
-      [rating, comment, productId, req.user.id]
+      [rating, comment, productId, req.user.id],
     );
   } else {
     review = await database.query(
       `INSERT INTO reviews (product_id, user_id, rating, comment) VALUES ($1, $2, $3, $4) RETURNING *
         `,
-      [productId, req.user.id, rating, comment]
+      [productId, req.user.id, rating, comment],
     );
   }
 
@@ -350,7 +348,7 @@ export const postProductReview = asyncHandler(async (req, res) => {
     `
     SELECT AVG(rating) AS avg_rating FROM reviews WHERE  product_id = $1
     `,
-    [productId]
+    [productId],
   );
 
   const newAvgRating = allReviews.rows[0].avg_rating;
@@ -359,7 +357,7 @@ export const postProductReview = asyncHandler(async (req, res) => {
     `
     UPDATE products SET ratings = $1 WHERE id = $2 RETURNING *
     `,
-    [newAvgRating, productId]
+    [newAvgRating, productId],
   );
 
   res.status(200).json({
@@ -376,7 +374,7 @@ export const deleteReview = asyncHandler(async (req, res) => {
     `
     SEKECT FROM reviews WHERE product_is = $1 AND user_id = $2 RETURNING *
     `,
-    [productId, req.user.id]
+    [productId, req.user.id],
   );
 
   if (review.rows.length === 0) {
@@ -385,7 +383,7 @@ export const deleteReview = asyncHandler(async (req, res) => {
 
   const allReviews = await database.query(
     `SELECT AVG(rating) AS avg_rating FROM reviews WHERE product_id = $1`,
-    [productId]
+    [productId],
   );
 
   const newAvgRating = allReviews.rows[0].avg_rating;
@@ -393,7 +391,7 @@ export const deleteReview = asyncHandler(async (req, res) => {
   const updatedProduct = await database.query(
     `UPDATE products SET ratings = $1 WHERE Id = $2 RETURNING *
     `,
-    [newAvgRating, productId]
+    [newAvgRating, productId],
   );
 
   res.status(200).json({
@@ -405,11 +403,13 @@ export const deleteReview = asyncHandler(async (req, res) => {
 });
 
 export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
+  console.log(req.body);
   const { userPrompt } = req.body;
 
   if (!userPrompt) {
     throw new ErrorHandler("Provide a valid prompt", 400);
   }
+  console.log("line 412", userPrompt);
 
   const filteredKeywords = (query) => {
     const stopWords = new Set([
@@ -490,7 +490,6 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
       "9",
       "10",
     ]);
-
     return query
       .toLowerCase()
       .replace(/[^\w\s]/g, "")
@@ -500,6 +499,7 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
   };
 
   const keywords = filteredKeywords(userPrompt);
+  console.log("line 502", keywords);
 
   // step1: basic SQl filtering
   const result = await database.query(
@@ -508,7 +508,7 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
     OR description ILIKE ANY($1)
     OR category ILIKE ANY($1)
     LIMIT 200;`,
-    [keywords]
+    [keywords],
   );
 
   const filteredProducts = result.rows;
@@ -523,14 +523,14 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
   // step 2 AI filtering
   const { success, products } = await getAIRecommendation(
     req,
-    res,
     userPrompt,
-    filteredProducts
+    filteredProducts,
   );
-
+  console.log("filtered proucts:", filteredProducts);
   res.status(200).json({
     success: success,
     message: "AI filtered products,",
     products,
   });
+  console.log("products", products);
 });
