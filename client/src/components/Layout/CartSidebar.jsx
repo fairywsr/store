@@ -93,6 +93,7 @@ const CartSidebar = () => {
                         {/* Quantity */}
                         <div className="flex items-center gap-2 mt-3">
                           <button
+                            disabled={item.quantity === 0}
                             onClick={() =>
                               updateQuantity(item.product.id, item.quantity - 1)
                             }
