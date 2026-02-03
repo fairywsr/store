@@ -26,7 +26,6 @@ const AISearchModal = () => {
     <div
       className="fixed inset-0 bg-black/50 backdrop-blur-sm 
     z-50 flex items-center justify-center p-4"
-      onClick={() => toggleAIModal()}
     >
       <div
         className="bg-background/95 backdrop-blur-md border 

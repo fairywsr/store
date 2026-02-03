@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
 import { toggleAIModal } from "./popupSlice";
-
+// 14: 00
 export const fetchAllProducts = createAsyncThunk(
   "/product/fetchAll",
   async (
@@ -92,6 +92,7 @@ export const fetchproductWithAI = createAsyncThunk(
       const res = await axiosInstance.post("/product/ai-search", {
         userPrompt,
       });
+      console.log(userPrompt);
 
       thunkAPI.dispatch(toggleAIModal());
       return res.data;

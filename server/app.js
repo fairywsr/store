@@ -24,7 +24,7 @@ app.use(
 );
 
 app.post(
-  "api/v1/payment/webhook",
+  "/api/v1/payment/webhook",
   express.raw({ type: "application/json" }),
   async (req, res) => {
     const signature = req.headers("stripe-signatures");

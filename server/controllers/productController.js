@@ -409,6 +409,7 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
   if (!userPrompt) {
     throw new ErrorHandler("Provide a valid prompt", 400);
   }
+  console.log("line 412", userPrompt);
 
   const filteredKeywords = (query) => {
     const stopWords = new Set([
@@ -489,7 +490,6 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
       "9",
       "10",
     ]);
-
     return query
       .toLowerCase()
       .replace(/[^\w\s]/g, "")
@@ -499,6 +499,7 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
   };
 
   const keywords = filteredKeywords(userPrompt);
+  console.log("line 502", keywords);
 
   // step1: basic SQl filtering
   const result = await database.query(
@@ -522,14 +523,14 @@ export const fetchAIFilteredProducts = asyncHandler(async (req, res) => {
   // step 2 AI filtering
   const { success, products } = await getAIRecommendation(
     req,
-    res,
     userPrompt,
     filteredProducts,
   );
-
+  console.log("filtered proucts:", filteredProducts);
   res.status(200).json({
     success: success,
     message: "AI filtered products,",
     products,
   });
+  console.log("products", products);
 });

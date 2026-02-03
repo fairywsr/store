@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import { postProductReviews } from "../../store/slices/productSlice";
 const ReviewsContainer = ({ product, productReviews }) => {
   const { authUser } = useSelector((state) => state.auth);
   const { isReviewDeleting, isPostingReview } = useSelector(
@@ -17,7 +17,7 @@ const ReviewsContainer = ({ product, productReviews }) => {
     const data = new FormData();
     data.append("rating", rating);
     data.append("comment", comment);
-    dispatch(postReview({ productId: product.id, review: data }));
+    dispatch(postProductReviews({ productId: product.id, review: data }));
   };
   return (
     <>
@@ -48,7 +48,7 @@ const ReviewsContainer = ({ product, productReviews }) => {
           <button
             type="submit"
             disabled={isPostingReview}
-            className="px-6 py-2 rounded-lg bg-primary text-white font-semibold hover:glow-on-hover animate-smooth disabled:opacity-50"
+            className="px-6 py-2 rounded-lg bg-primary text-primary-foreground font-semibold hover:glow-on-hover animate-smooth disabled:opacity-50"
           >
             {isPostingReview ? "Submitting..." : "Submit Review"}
           </button>
