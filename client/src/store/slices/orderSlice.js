@@ -19,7 +19,10 @@ export const placeOrder = createAsyncThunk(
   "order/new",
   async (data, thunkAPI) => {
     try {
+      console.log("22");
+      console.log(data);
       const res = await axiosInstance.post("/order/new", data);
+      console.log(res, "24");
       toast.success(res.data.message);
       return res.data;
     } catch (error) {
@@ -49,7 +52,7 @@ const orderSlice = createSlice({
       .addCase(fetchMyOrders.pending, (state) => {
         state.fetchingOrders = true;
       })
-      .addCase(fetchMyOrders.fulfilled, (state) => {
+      .addCase(fetchMyOrders.fulfilled, (state, action) => {
         state.fetchingOrders = false;
         state.myOrders = action.payload;
       })
@@ -59,7 +62,7 @@ const orderSlice = createSlice({
       .addCase(placeOrder.pending, (state) => {
         state.placingOrder = true;
       })
-      .addCase(placeOrder.fulfilled, (state) => {
+      .addCase(placeOrder.fulfilled, (state, action) => {
         state.placingOrder = false;
         state.finalPrice = action.payload.total_price;
         state.paymentIntent = action.paymentIntent;
