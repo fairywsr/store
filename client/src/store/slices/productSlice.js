@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
 import { toggleAIModal } from "./popupSlice";
+import { act } from "react";
 // 14: 00
 export const fetchAllProducts = createAsyncThunk(
   "/product/fetchAll",
@@ -153,7 +154,12 @@ const productSlice = createSlice({
       })
       .addCase(postProductReviews.fulfilled, (state, action) => {
         state.isPostingReview = false;
-        state.productReviews = [action.payload, ...state.productReviews];
+        // state.productReviews = [action.payload, ...state.productReviews];
+        const newReview = action.payload;
+        const existingReview = state.productReviews.findIndex(
+          (rev) => rev.reviewer?.id === newReview.user_id,
+        );
+        // continue
       })
       .addCase(postProductReviews.rejected, (state) => {
         state.isPostingReview = false;

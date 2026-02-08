@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Filter, Package, Truck, CheckCircle, XCircle } from "lucide-react";
+import {
+  Filter,
+  Package,
+  Truck,
+  CheckCircle,
+  XCircle,
+  Link,
+} from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchMyOrders } from "../store/slices/orderSlice";
@@ -155,29 +162,31 @@ const Orders = () => {
                     {/* Order Items */}
                     <div className="space-y-4">
                       {order?.order_items?.map((item) => {
-                        <div
-                          key={item.product.id}
-                          className="flex items-center space-x-4 p-4 bg-secondary/50 rounded-lg"
-                        >
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className="w-16 h-16 object-cover rounded-lg"
-                          />
-                          <div className="flex min-w-0">
-                            <h4 className="font-medium text-foreground truncate">
-                              {item.title}
-                            </h4>
-                            <p className="text-sm text-muted-foreground">
-                              Quantity: {item.quantity}
-                            </p>
+                        return (
+                          <div
+                            key={item.product.id}
+                            className="flex items-center space-x-4 p-4 bg-secondary/50 rounded-lg"
+                          >
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="w-16 h-16 object-cover rounded-lg"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-medium text-foreground truncate">
+                                {item.title}
+                              </h4>
+                              <p className="text-sm text-muted-foreground">
+                                Quantity: {item.quantity}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-semibold text-foreground">
+                                ${item.price}
+                              </p>
+                            </div>
                           </div>
-                          <div className="text-right">
-                            <p className="font-semibold text-foreground">
-                              ${item.price}
-                            </p>
-                          </div>
-                        </div>;
+                        );
                       })}
                     </div>
 
