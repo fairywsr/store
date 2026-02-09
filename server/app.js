@@ -63,7 +63,7 @@ app.post(
         // reduce stock for each product
         const orderId = paymentTableUpdateResult.rows[0].order_id;
 
-        const { rows: orderedItems } = await database.query(
+        const { rows: orderItems } = await database.query(
           ` SELECT product_id quantity FROM order_items WHERE order_id = $1 `,
           [orderId],
         );

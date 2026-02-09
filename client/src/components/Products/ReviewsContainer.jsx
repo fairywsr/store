@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Star } from "lucide-react";
 import { postProductReviews } from "../../store/slices/productSlice";
 const ReviewsContainer = ({ product, productReviews }) => {
   const { authUser } = useSelector((state) => state.auth);
@@ -82,7 +83,7 @@ const ReviewsContainer = ({ product, productReviews }) => {
                         return (
                           <Star
                             key={i}
-                            className={`w-4 h-4 ${i < Math.floor(product.ratings) ? "text-yellow-400 fill-current" : "text-gray-300"}`}
+                            className={`w-4 h-4 ${i < Math.floor(review.ratings) ? "text-yellow-400 fill-current" : "text-gray-300"}`}
                           />
                         );
                       })}
@@ -94,7 +95,12 @@ const ReviewsContainer = ({ product, productReviews }) => {
                   {authUser?.id === review.reviewer?.id && (
                     <button
                       onClick={() =>
-                        dispatch(deleReview(product.id, review.review_id))
+                        dispatch(
+                          deleReview({
+                            productId: product.id,
+                            reviewId: review.review_id,
+                          }),
+                        )
                       }
                       className="my-6 flex items-center space-x-3 p-3 rounded-lg glass-card hover:glow-on-hover text-destructive hover:text-destructive-foreground group"
                     >

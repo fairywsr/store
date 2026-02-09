@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
 import { toggleAIModal } from "./popupSlice";
+import { act } from "react";
 // 14: 00
 export const fetchAllProducts = createAsyncThunk(
   "/product/fetchAll",
@@ -53,13 +54,18 @@ export const fetchproductdetails = createAsyncThunk(
 export const postProductReviews = createAsyncThunk(
   "post-product-reviews",
   async ({ productId, review }, thunkAPI) => {
+    const state = thunkAPI.getState();
+    const authUser = state.auth.authUser;
     try {
       const res = await axiosInstance.put(
         `/product/post-new-review/${productId}`,
         review,
       );
       toast.message(res.data.message);
-      return res.data.review;
+      return {
+        review: res.data.review,
+        authUser,
+      };
     } catch (error) {
       toast.error(error.response.data.message || "Failed to post review");
       return thunkAPI.rejectWithValue(
@@ -108,6 +114,8 @@ export const fetchproductWithAI = createAsyncThunk(
   },
 );
 
+const { authUser } = useSelector((state) => state.auth);
+
 const productSlice = createSlice({
   name: "product",
   initialState: {
@@ -153,7 +161,31 @@ const productSlice = createSlice({
       })
       .addCase(postProductReviews.fulfilled, (state, action) => {
         state.isPostingReview = false;
-        state.productReviews = [action.payload, ...state.productReviews];
+        const newReview = action.payload.review;
+        const authUser = action.payload.authUser;
+
+        const existingReviewIndex = state.productReviews.findIndex(
+          (rev) => rev.reviewer?.id === newReview.user_id,
+        );
+        if (existingReviewIndex !== -1) {
+          state.productReviews[existingReviewIndex].rating = Number(
+            newReview.rating,
+          );
+          state.productReviews = [existingReviewIndex].comment =
+            newReview.conment;
+        } else {
+          state.productReviews = [
+            {
+              ...newReview,
+              reviewer: {
+                id: authUser?.id,
+                name: authUser?.name,
+                avatar: authUser?.avatar?.url,
+              },
+            },
+            ...state.productReviews,
+          ];
+        }
       })
       .addCase(postProductReviews.rejected, (state) => {
         state.isPostingReview = false;
