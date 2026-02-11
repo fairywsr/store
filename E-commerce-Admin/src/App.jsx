@@ -18,6 +18,7 @@ import Products from "./components/Products";
 
 function App() {
   const { openedComponent } = useSelector((state) => state.extra);
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
 
   const renderDashboardContent = () => {
     switch (openedComponent) {
