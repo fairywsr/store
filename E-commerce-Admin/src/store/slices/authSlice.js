@@ -133,23 +133,18 @@ export const logOut = () => async (dispatch) => {
     dispatch(authSlice.actions.resetAuthSlice());
   }
 };
-export const forgetPassword = (data) => async (dispatch) => {
+export const forgetPassword = (email) => async (dispatch) => {
   dispatch(authSlice.actions.forgetPasswordRequest());
 
   try {
-    await axiosInstance
-      .post(
-        `/auth/password/forget?fronendUrl=${import.meta.env.frontendUrl}`,
-        email,
-      )
-      .then((res) => {
-        dispatch(authSlice.actions.forgetPasswordSuccess());
-        toast.success(res.data.message);
-      });
+    await axiosInstance.post(`/auth/password/forget`, { email }).then((res) => {
+      dispatch(authSlice.actions.forgetPasswordSuccess());
+      toast.success(res.data.message);
+    });
   } catch (error) {
     dispatch(authSlice.actions.forgetPasswordFailed());
     toast.error(
-      error.response.data.message || "Can't request fro reset Password.",
+      response.data.error.message || "Can't request fro reset Password.",
     );
   }
 };
@@ -158,7 +153,7 @@ export const resetPassword = (newData, token) => async (dispatch) => {
 
   try {
     await axiosInstance
-      .put(`/auth/password/reset/${token}`, newData)
+      .put(`/auth/password-reset/${token}`, newData)
       .then((res) => {
         dispatch(authSlice.actions.resetPasswordSuccess(res.data.user));
         toast.success(res.data.message);

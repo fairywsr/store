@@ -1,6 +1,6 @@
 import React from "react";
 import { useDispatch } from "react-redux";
-import { toggleViewProductModal } from "../store/slices/extraSlice";
+import toggleViewProductModal from "../store/slices/extraSlice";
 
 const ViewProductModal = ({ selectedProduct }) => {
   const dispatch = useDispatch();
