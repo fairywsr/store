@@ -17,6 +17,9 @@ const ResetPassword = () => {
   const dispatch = useDispatch();
   const handleSubmit = (e) => {
     e.preventDefault();
+    const data = new FormData();
+    data.append("password", formData.pasword);
+    data.append("confirmPassword", formData.confirmPasword);
     dispatch(resetPassword(data, token));
   };
 

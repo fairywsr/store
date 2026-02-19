@@ -5,7 +5,6 @@ import { forgetPassword } from "../store/slices/authSlice";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
-  console.log(email);
   const dispatch = useDispatch();
   const handleSubmit = (e) => {
     e.preventDefault();
