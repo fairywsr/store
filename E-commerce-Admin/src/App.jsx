@@ -9,17 +9,22 @@ import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import { ToastContainer } from "react-toastify";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Dashboard from "./components/Dashboard";
 import Users from "./components/Users";
 import Orders from "./components/orders";
 import Profile from "./components/Profile";
 import Products from "./components/Products";
-
+import { useEffect } from "react";
+import { getUser } from "./store/slices/authSlice";
 function App() {
   const { openedComponent } = useSelector((state) => state.extra);
   const { user, isAuthenticated } = useSelector((state) => state.auth);
 
+  const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(getUser());
+  }, []);
   const renderDashboardContent = () => {
     switch (openedComponent) {
       case "Dashboard":

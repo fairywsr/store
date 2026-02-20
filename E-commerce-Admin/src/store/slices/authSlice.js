@@ -112,10 +112,12 @@ export const getUser = () => async (dispatch) => {
   dispatch(authSlice.actions.loginRequest());
   try {
     await axiosInstance.get("/auth/me").then((res) => {
-      dispatch.authSlice.actions.getUserSuccess(res.data.user);
+      dispatch(authSlice.actions.getUserSuccess(res.data.user));
+      console.log("get user in auth store", res.data.user);
     });
   } catch (error) {
     dispatch(authSlice.actions.getUserFailed());
+    console.log("get user function  failed", error);
   }
 };
 export const logOut = () => async (dispatch) => {
@@ -144,7 +146,7 @@ export const forgetPassword = (email) => async (dispatch) => {
   } catch (error) {
     dispatch(authSlice.actions.forgetPasswordFailed());
     toast.error(
-      response.data.error.message || "Can't request fro reset Password.",
+      error.response?.data?.message || "Can't request fro reset Password.",
     );
   }
 };
