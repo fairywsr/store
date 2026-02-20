@@ -20,6 +20,11 @@ import { getUser } from "./store/slices/authSlice";
 function App() {
   const { openedComponent } = useSelector((state) => state.extra);
   const { user, isAuthenticated } = useSelector((state) => state.auth);
+  console.log(getUser);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(getUser());
+  }, []);
 
   const dispatch = useDispatch();
   useEffect(() => {
@@ -52,7 +57,7 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/password/forgot" element={<ForgotPassword />} />
-        <Route path="/password/reset/:token" element={<ResetPassword />} />
+        <Route path="/password-reset/:token" element={<ResetPassword />} />
 
         {/* Protected Admin Route */}
         <Route

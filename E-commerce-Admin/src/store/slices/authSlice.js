@@ -139,10 +139,14 @@ export const forgetPassword = (email) => async (dispatch) => {
   dispatch(authSlice.actions.forgetPasswordRequest());
 
   try {
-    await axiosInstance.post(`/auth/password/forget`, { email }).then((res) => {
-      dispatch(authSlice.actions.forgetPasswordSuccess());
-      toast.success(res.data.message);
-    });
+    await axiosInstance
+      .post(`/auth/password/forget?frontendUrl=http://localhost:5173`, {
+        email,
+      })
+      .then((res) => {
+        dispatch(authSlice.actions.forgetPasswordSuccess());
+        toast.success(res.data.message);
+      });
   } catch (error) {
     dispatch(authSlice.actions.forgetPasswordFailed());
     toast.error(
