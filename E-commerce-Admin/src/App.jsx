@@ -26,27 +26,22 @@ function App() {
     dispatch(getUser());
   }, []);
 
-  const dispatch = useDispatch();
-  useEffect(() => {
-    dispatch(getUser());
-  }, []);
   const renderDashboardContent = () => {
     switch (openedComponent) {
       case "Dashboard":
-        <Dashboard />;
-        break;
+        return <Dashboard />;
+
       case "Orders":
-        <Orders />;
-        break;
+        return <Orders />;
+
       case "Users":
-        <Users />;
-        break;
+        return <Users />;
+
       case "Profile":
-        <Profile />;
-        break;
+        return <Profile />;
+
       case "Products":
-        <Products />;
-        break;
+        return <Products />;
 
       default:
         return <Dashboard />;
