@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
+
 const authSlice = createSlice({
   name: "auth",
   initialState: {
@@ -9,192 +10,220 @@ const authSlice = createSlice({
     isAuthenticated: false,
   },
   reducers: {
-    loginRequest(state) {
+    loginRequest: (state) => {
       state.loading = true;
     },
-    loginSuccess(state, action) {
+    loginSuccess: (state, action) => {
       state.loading = false;
       state.user = action.payload;
       state.isAuthenticated = true;
     },
-    loginFailed(state) {
-      state.loading = false;
-    },
-    getUserRequest(state) {
-      state.loading = true;
-    },
-    getUserSuccess(state, action) {
-      state.loading = false;
-      state.user = action.payload;
-      state.isAuthenticated = true;
-    },
-    getUserFailed(state) {
+    loginFailed: (state) => {
       state.loading = false;
       state.user = null;
       state.isAuthenticated = false;
     },
-    logOutRequest(state) {
+
+    getUserRequest: (state) => {
       state.loading = true;
     },
-    logOutSuccess(state, action) {
+    getUserSuccess: (state, action) => {
+      state.loading = false;
+      state.user = action.payload;
+      state.isAuthenticated = true;
+    },
+    getUserFailed: (state) => {
       state.loading = false;
       state.user = null;
       state.isAuthenticated = false;
     },
-    logOutFailed(state) {
-      state.loading = false;
-    },
-    forgetPasswordRequest(state) {
+
+    logOutRequest: (state) => {
       state.loading = true;
     },
-    forgetPasswordSuccess(state, action) {
+    logOutSuccess: (state) => {
+      state.loading = false;
+      state.user = null;
+      state.isAuthenticated = false;
+    },
+    logOutFailed: (state) => {
       state.loading = false;
     },
-    forgetPasswordFailed(state) {
-      state.loading = false;
-    },
-    resetPasswordRequest(state) {
+
+    forgetPasswordRequest: (state) => {
       state.loading = true;
     },
-    resetPasswordSuccess(state, action) {
+    forgetPasswordSuccess: (state) => {
       state.loading = false;
+    },
+    forgetPasswordFailed: (state) => {
+      state.loading = false;
+    },
+
+    resetPasswordRequest: (state) => {
+      state.loading = true;
+    },
+    resetPasswordSuccess: (state, action) => {
+      state.loading = false;
+      state.user = action.payload;
       state.isAuthenticated = true;
-      state.user = action.payload;
     },
-    resetPasswordFailed(state) {
+    resetPasswordFailed: (state) => {
       state.loading = false;
     },
-    updateProfileRequest(state) {
+
+    updateProfileRequest: (state) => {
       state.loading = true;
     },
-    updateProfileSuccess(state, action) {
+    updateProfileSuccess: (state, action) => {
       state.loading = false;
       state.user = action.payload;
     },
-    updateProfileFailed(state) {
+    updateProfileFailed: (state) => {
       state.loading = false;
     },
-    updatePasswordRequest(state) {
+
+    updatePasswordRequest: (state) => {
       state.loading = true;
     },
-    updatePasswordSuccess(state, action) {
+    updatePasswordSuccess: (state) => {
       state.loading = false;
     },
-    updatePasswordFailed(state) {
+    updatePasswordFailed: (state) => {
       state.loading = false;
     },
-    resetAuthSlice(state) {
+
+    resetAuthSlice: (state) => {
       state.loading = false;
-      state.user = state.user;
-      state.isAuthenticated = state.isAuthenticated;
     },
   },
 });
 
+// ================= LOGIN =================
+
 export const login = (data) => async (dispatch) => {
   dispatch(authSlice.actions.loginRequest());
+
   try {
-    await axiosInstance.post("/auth/login", data).then((res) => {
-      if (res.data.user.role === "Admin") {
-        dispatch(authSlice.actions.loginSuccess(res.data.user));
-        toast.success(res.data.message);
-      } else {
-        dispatch(authSlice.actions.loginFailed());
-        toast.error(res.data.message);
-      }
-    });
+    const res = await axiosInstance.post("/auth/login", data);
+
+    if (res.data.user.role === "Admin") {
+      dispatch(authSlice.actions.loginSuccess(res.data.user));
+      toast.success(res.data.message);
+    } else {
+      dispatch(authSlice.actions.loginFailed());
+      toast.error("Unauthorized access");
+    }
   } catch (error) {
-    dispatch(authSlice.actions.logOutFailed());
-    toast.error(error.response.data.message || "Login failed");
+    dispatch(authSlice.actions.loginFailed());
+    toast.error(error.response?.data?.message || "Login failed");
   }
 };
+
+// ================= GET USER =================
+
 export const getUser = () => async (dispatch) => {
-  dispatch(authSlice.actions.loginRequest());
+  dispatch(authSlice.actions.getUserRequest());
+
   try {
-    await axiosInstance.get("/auth/me").then((res) => {
-      dispatch(authSlice.actions.getUserSuccess(res.data.user));
-      console.log("get user in auth store", res.data.user);
-    });
+    const { data } = await axiosInstance.get("/auth/me");
+
+    dispatch(authSlice.actions.getUserSuccess(data.user));
   } catch (error) {
     dispatch(authSlice.actions.getUserFailed());
-    console.log("get user function  failed", error);
+    console.log("Get user failed:", error);
   }
 };
+
+// ================= LOGOUT =================
+
 export const logOut = () => async (dispatch) => {
   dispatch(authSlice.actions.logOutRequest());
 
   try {
-    await axiosInstance.get("/auth/logout").then((res) => {
-      dispatch(authSlice.actions.logOutSuccess());
-      toast.success(res.data.message);
-      dispatch(authSlice.actions.resetAuthSlice());
-    });
+    const { data } = await axiosInstance.get("/auth/logout");
+
+    dispatch(authSlice.actions.logOutSuccess());
+    toast.success(data.message);
   } catch (error) {
-    dispatch(authSlice.actions.getUserFailed());
-    toast.error(error.response.data.message || "Logout Failed");
-    dispatch(authSlice.actions.resetAuthSlice());
+    dispatch(authSlice.actions.logOutFailed());
+    toast.error(error.response?.data?.message || "Logout failed");
   }
 };
+
+// ================= FORGET PASSWORD =================
+
 export const forgetPassword = (email) => async (dispatch) => {
   dispatch(authSlice.actions.forgetPasswordRequest());
 
   try {
-    await axiosInstance
-      .post(`/auth/password/forget?frontendUrl=http://localhost:5173`, {
-        email,
-      })
-      .then((res) => {
-        dispatch(authSlice.actions.forgetPasswordSuccess());
-        toast.success(res.data.message);
-      });
+    const { data } = await axiosInstance.post(`/auth/password/forget`, {
+      email,
+    });
+
+    dispatch(authSlice.actions.forgetPasswordSuccess());
+    toast.success(data.message);
   } catch (error) {
     dispatch(authSlice.actions.forgetPasswordFailed());
     toast.error(
-      error.response?.data?.message || "Can't request fro reset Password.",
+      error.response?.data?.message || "Can't request reset password.",
     );
   }
 };
+
+// ================= RESET PASSWORD =================
+
 export const resetPassword = (newData, token) => async (dispatch) => {
   dispatch(authSlice.actions.resetPasswordRequest());
 
   try {
-    await axiosInstance
-      .put(`/auth/password-reset/${token}`, newData)
-      .then((res) => {
-        dispatch(authSlice.actions.resetPasswordSuccess(res.data.user));
-        toast.success(res.data.message);
-      });
+    const { data } = await axiosInstance.put(
+      `/auth/password-reset/${token}`,
+      newData,
+    );
+
+    dispatch(authSlice.actions.resetPasswordSuccess(data.user));
+    toast.success(data.message);
   } catch (error) {
-    dispatch(authSlice.actions.forgetPasswordFailed());
-    toast.error(error.response.data.message || "Failed to reset password.");
+    dispatch(authSlice.actions.resetPasswordFailed());
+    toast.error(error.response?.data?.message || "Failed to reset password.");
   }
 };
-export const updateAdminProfile = (data) => async (dispatch) => {
-  dispatch(authSlice.actions.updateProfileRequest());
 
+// ================= UPDATE PROFILE =================
+
+export const updateAdminProfile = (data) => async (dispatch) => {
+  console.log(data, "in auth slice, 196");
+  dispatch(authSlice.actions.updateProfileRequest());
+  console.log(data, "in auth slice, 197");
   try {
-    await axiosInstance.put(`/auth/profile/update`, data).then((res) => {
-      dispatch(authSlice.actions.resetPasswordSuccess(res.data.user));
-      toast.success(res.data.message);
-    });
+    const res = await axiosInstance.put(`/auth/update-profile`, data);
+    console.log(data, "in auth slice");
+    dispatch(authSlice.actions.updateProfileSuccess(res.data.user));
+    toast.success(res.data.message);
   } catch (error) {
     dispatch(authSlice.actions.updateProfileFailed());
-    toast.error(error.response.data.message || "Failed to update profile.");
+    toast.error(error.response?.data?.message || "Failed to update profile.");
   }
 };
+
+// ================= UPDATE PASSWORD =================
+
 export const updateAdminPassword = (data) => async (dispatch) => {
   dispatch(authSlice.actions.updatePasswordRequest());
 
   try {
-    await axiosInstance.put(`/auth/password/update`, data).then((res) => {
-      dispatch(authSlice.actions.updatePasswordRequest());
-      toast.success(res.data.message);
-    });
+    const res = await axiosInstance.put(`/auth/password-update`, data);
+
+    dispatch(authSlice.actions.updatePasswordSuccess());
+    toast.success(res.data.message);
   } catch (error) {
     dispatch(authSlice.actions.updatePasswordFailed());
-    toast.error(error.response.data.message || "Failed to update password.");
+    toast.error(error.response?.data?.message || "Failed to update password.");
   }
 };
+
+// ================= RESET SLICE =================
 
 export const resetAuthSlice = () => (dispatch) => {
   dispatch(authSlice.actions.resetAuthSlice());
