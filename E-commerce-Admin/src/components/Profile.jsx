@@ -76,7 +76,8 @@ const Profile = () => {
 
   return (
     <main className="p-[10px] md:pl-[17rem] w-full">
-      <div className="flex-1 md:p-6">
+      {/* Header */}
+      <div className="flex-1 md:p-6 mb:pb-0">
         <Header />
         <h1 className="text-2xl font-bold">Profile</h1>
         <p className="text-sm text-gray-600 mb-6">Manage your Profile</p>
