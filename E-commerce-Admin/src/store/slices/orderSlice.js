@@ -62,29 +62,40 @@ const orderSlice = createSlice({
     builder.addCase(fetchAllOrders.pending, (state) => {
       state.loading = true;
     });
-    addCase(fetchAllOrders.fulfilled, (state) => {
+    addCase(fetchAllOrders.fulfilled, (state, action) => {
       state.loading = false;
-      state.orders = ActivityIcon.payload;
+      state.orders = action.payload;
     });
-    addCase(fetchAllOrders.rejected, (state) => {
+    addCase(fetchAllOrders.rejected, (state, action) => {
       state.loading = false;
-      state.error = ActivityIcon.payload;
+      state.error = action.payload;
     }).addCase(updateOrderStatus.pending, (state) => {
       state.loading = true;
     });
-    addCase(updateOrderStatus.fulfilled, (state) => {
+    addCase(updateOrderStatus.fulfilled, (state, action) => {
       state.loading = false;
       const index = state.orders.findIndex(
-        (order) => order.id === ActivityIcon.payload.id,
+        (order) => order.id === action.payload.id,
       );
       if (index !== -1) {
         state.orders[index] = {
           ...state.orders[index],
-          ...ActivityIcon.payload,
+          ...action.payload,
         };
       }
     });
     addCase(updateOrderStatus.rejected, (state) => {
+      state.loading = false;
+    }).addCase(deleteOrder.pending, (state) => {
+      state.loading = true;
+    });
+    addCase(deleteOrder.fulfilled, (state) => {
+      state.loading = false;
+      state.orders = state.orders.filter(
+        (order) => order.id !== action.payload,
+      );
+    });
+    addCase(deleteOrder.rejected, (state) => {
       state.loading = false;
     });
   },
