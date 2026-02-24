@@ -8,7 +8,13 @@ import {
 } from "../store/slices/orderSlice";
 
 const Orders = () => {
-  const statusArray = ["All, Processing", "Shipped", "Delivered", "Cancelled"];
+  const statusArray = [
+    "All",
+    "Processing",
+    "Shipped",
+    "Delivered",
+    "Cancelled",
+  ];
   const dispatch = useDispatch();
 
   const { loading, orders } = useSelector((state) => state.order);
@@ -64,10 +70,10 @@ const Orders = () => {
               </select>
             </div>
 
-            {filteredOrders.map((order) => {
+            {filteredOrders?.map((order) => {
               return (
                 <div
-                  key={order.id}
+                  key={`${order.id}`}
                   className="bg-white shadow-lg rounded-lg p-6 mb-6 transition-all"
                 >
                   <div className="flex justify-between items-start flex-wrap gap-4">
@@ -79,7 +85,7 @@ const Orders = () => {
                         <strong>Status: </strong> {order.order_status}
                       </p>
                       <p>
-                        <strong>Places At: </strong>{" "}
+                        <strong>Placed At: </strong>{" "}
                         {new Date(order.created_at).toLocaleString()}
                       </p>
                       <p>
@@ -120,13 +126,13 @@ const Orders = () => {
                       Shipping Info
                     </h4>
                     <p>
-                      <strong>Name:</strong> {order.shipping_info?.full_name}
+                      <strong>Address:</strong> {order.shipping_info?.address}
                     </p>
                     <p>
                       <strong>Phone:</strong> {order.shipping_info?.phone}
                     </p>
                     <p>
-                      <strong>Name:</strong> {order.shipping_info?.address},{" "}
+                      <strong>Name:</strong> {order.shipping_info?.full_name},{" "}
                       {order.shipping_info?.city}, {order.shipping_info?.state},{" "}
                       {order.shipping_info?.pincode}
                     </p>
@@ -146,7 +152,7 @@ const Orders = () => {
                           >
                             {item.image && (
                               <img
-                                src={item.img}
+                                src={item.image}
                                 alt={item.title}
                                 className="w-16 h-16 object-cover cursor-pointer"
                                 onClick={() => setPreviewImage(item.image)}
