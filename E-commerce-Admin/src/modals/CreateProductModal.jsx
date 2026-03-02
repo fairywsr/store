@@ -50,7 +50,7 @@ const CreateProductModal = () => {
         <div className="bg-white rounded-xl w-full max-w-2xl p-6 relative">
           <button
             onClick={() => dispatch(toggleCreateProductModal())}
-            className="absolute top-4 right-4 text-gray-600 hover:text-red-500 text-xl"
+            className="absolute top-4 right-4 text-gray-600 hover:text-red-500 text-2xl"
           >
             &times;
           </button>
