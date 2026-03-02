@@ -17,6 +17,9 @@ import Profile from "./components/Profile";
 import Products from "./components/Products";
 import { useEffect } from "react";
 import { getUser } from "./store/slices/authSlice";
+import { fetchAllUsers } from "./store/slices/adminSlice";
+import { fetchAllProducts } from "./store/slices/productsSlice";
+import { fetchAllOrders } from "./store/slices/orderSlice";
 function App() {
   const { openedComponent } = useSelector((state) => state.extra);
   const { user, isAuthenticated } = useSelector((state) => state.auth);
@@ -25,6 +28,14 @@ function App() {
   useEffect(() => {
     dispatch(getUser());
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(fetchAllUsers());
+      dispatch(fetchAllProducts());
+      dispatch(fetchAllOrders());
+    }
+  }, [isAuthenticated]);
 
   const renderDashboardContent = () => {
     switch (openedComponent) {
