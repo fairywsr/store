@@ -92,7 +92,7 @@ const orderSlice = createSlice({
       .addCase(deleteOrder.pending, (state) => {
         state.loading = true;
       })
-      .addCase(deleteOrder.fulfilled, (state) => {
+      .addCase(deleteOrder.fulfilled, (state, action) => {
         state.loading = false;
         state.orders = state.orders.filter(
           (order) => order.id !== action.payload,
