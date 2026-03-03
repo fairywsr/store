@@ -25,7 +25,6 @@ const Profile = () => {
     newPassword: "",
     confirmNewPassword: "",
   });
-  console.log("line 28", passwordData);
   // ✅ Profile change
   const handleProfileChange = (e) => {
     setEditData((prev) => ({
@@ -70,7 +69,6 @@ const Profile = () => {
     }
 
     setUpdatingSection("password");
-    console.log(passwordData, "in update password 73");
     dispatch(updateAdminPassword(passwordData));
   };
 

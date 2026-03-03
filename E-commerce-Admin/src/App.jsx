@@ -17,13 +17,12 @@ import Profile from "./components/Profile";
 import Products from "./components/Products";
 import { useEffect } from "react";
 import { getUser } from "./store/slices/authSlice";
-import { fetchAllUsers } from "./store/slices/adminSlice";
+import { fetchAllUsers, getDashboardStats } from "./store/slices/adminSlice";
 import { fetchAllProducts } from "./store/slices/productsSlice";
 import { fetchAllOrders } from "./store/slices/orderSlice";
 function App() {
   const { openedComponent } = useSelector((state) => state.extra);
   const { user, isAuthenticated } = useSelector((state) => state.auth);
-  console.log(getUser);
   const dispatch = useDispatch();
   useEffect(() => {
     dispatch(getUser());
@@ -31,7 +30,7 @@ function App() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      dispatch(fetchAllUsers());
+      dispatch(getDashboardStats());
       dispatch(fetchAllProducts());
       dispatch(fetchAllOrders());
     }
