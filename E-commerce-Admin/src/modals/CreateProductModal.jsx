@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import createNewProduct from "../store/slices/productsSlice";
+import { createNewProduct } from "../store/slices/productsSlice";
 import { toggleCreateProductModal } from "../store/slices/extraSlice";
 import { LoaderCircle } from "lucide-react";
 
@@ -36,11 +36,9 @@ const CreateProductModal = () => {
     data.append("price", formData.price);
     data.append("category", formData.category);
     data.append("stock", formData.stock);
-
     for (let i = 0; i < formData.images.length; i++) {
       data.append("images", formData.images[i]);
     }
-
     dispatch(createNewProduct(data));
   };
 

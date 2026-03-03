@@ -1,6 +1,6 @@
 import React from "react";
 import { useDispatch } from "react-redux";
-import { toggleUpdateProductModal } from "../store/slices/extraSlice";
+import { toggleViewProductModal } from "../store/slices/extraSlice";
 
 const ViewProductModal = ({ selectedProduct }) => {
   // 12:45
@@ -10,7 +10,7 @@ const ViewProductModal = ({ selectedProduct }) => {
       <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center p-4">
         <div className="bg-white rounded-xl w-full max-w-3xl p-6 overflow-y-auto max-h-[90vh] relative">
           <button
-            onClick={() => dispatch(toggleUpdateProductModal())}
+            onClick={() => dispatch(toggleViewProductModal())}
             className="absolute top-4 right-4 text-gray-600 hover:text-red-500 text-xl"
           >
             &times;

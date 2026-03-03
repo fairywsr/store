@@ -8,6 +8,7 @@ import ViewProductModal from "../modals/ViewProductModal";
 import {
   toggleCreateProductModal,
   toggleUpdateProductModal,
+  toggleViewProductModal,
 } from "../store/slices/extraSlice";
 import { deleteProduct, fetchAllProducts } from "../store/slices/productsSlice";
 
@@ -57,13 +58,12 @@ const Products = () => {
 
           <div className="p-4 sm:p-8 bg-gray-50 min-h-screen">
             <div
-              className={`overflow-x-auto rounded-lg ${
-                fetchingProducts
+              className={`overflow-x-auto rounded-lg ${fetchingProducts
                   ? "p-10 shadow-none"
                   : products?.length > 0
                     ? "shadow-lg"
                     : ""
-              }`}
+                }`}
             >
               {fetchingProducts ? (
                 <div className="w-16 h-16 mx-auto border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />

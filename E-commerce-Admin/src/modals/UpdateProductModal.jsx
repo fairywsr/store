@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleUpdateProductModal } from "../store/slices/extraSlice";
-import { LoaderCircle } from "lucide-react";
+import { Component, LoaderCircle } from "lucide-react";
 import { updateProduct } from "../store/slices/productsSlice";
 
 const UpdateProductModal = ({ selectedProduct }) => {
@@ -38,7 +38,7 @@ const UpdateProductModal = ({ selectedProduct }) => {
       });
     }
   }, [selectedProduct]);
-
+  console.log(updateProduct, "in admin update p");
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -47,12 +47,14 @@ const UpdateProductModal = ({ selectedProduct }) => {
     const data = {
       name: formData.name.trim(),
       description: formData.description.trim(),
-      price: Number(formData.price),
+      price: formData.price,
       category: formData.category,
-      stock: Number(formData.stock),
+      stock: formData.stock,
     };
 
-    dispatch(updateProduct(data, selectedProduct.id));
+    console.log(data, "data in Component");
+    console.log(selectedProduct.id, "id in Component");
+    dispatch(updateProduct(selectedProduct.id, data));
   };
 
   if (!selectedProduct) return null;
