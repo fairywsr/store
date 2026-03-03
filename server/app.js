@@ -17,7 +17,7 @@ config({ path: ".env" });
 
 app.use(
   cors({
-    origin: ["http://localhost:5173", process.env.FRONTEND_ADMIN_URL],
+    origin: ["http://localhost:5173", "http://localhost:5174"],
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true,
   }),
