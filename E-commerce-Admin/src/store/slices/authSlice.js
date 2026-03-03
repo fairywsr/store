@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
+import { toggleUpdateProductModal } from "./extraSlice";
 
 const authSlice = createSlice({
   name: "auth",
@@ -131,7 +132,6 @@ export const getUser = () => async (dispatch) => {
     dispatch(authSlice.actions.getUserSuccess(data.user));
   } catch (error) {
     dispatch(authSlice.actions.getUserFailed());
-    console.log("Get user failed:", error);
   }
 };
 
@@ -193,13 +193,11 @@ export const resetPassword = (newData, token) => async (dispatch) => {
 // ================= UPDATE PROFILE =================
 
 export const updateAdminProfile = (data) => async (dispatch) => {
-  console.log(data, "in auth slice, 196");
   dispatch(authSlice.actions.updateProfileRequest());
-  console.log(data, "in auth slice, 197");
   try {
     const res = await axiosInstance.put(`/auth/update-profile`, data);
-    console.log(data, "in auth slice");
     dispatch(authSlice.actions.updateProfileSuccess(res.data.user));
+    dispatch(toggleUpdateProductModal());
     toast.success(res.data.message);
   } catch (error) {
     dispatch(authSlice.actions.updateProfileFailed());

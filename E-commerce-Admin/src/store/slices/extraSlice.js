@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { act } from "react";
 
 const extraSlice = createSlice({
   name: "extra",
@@ -20,11 +19,11 @@ const extraSlice = createSlice({
     toggleCreateProductModal: (state) => {
       state.isCreateProductModalOpened = !state.isCreateProductModalOpened;
     },
-    toggleViewProductMoedal: (state) => {
+    toggleViewProductModal: (state) => {
       state.isViewProductModalOpened = !state.isViewProductModalOpened;
     },
     toggleUpdateProductModal: (state) => {
-      state.isUpdateProductModalOpened = !state.isCreateProductModalOpened;
+      state.isUpdateProductModalOpened = !state.isUpdateProductModalOpened;
     },
   },
 });
@@ -34,7 +33,7 @@ export const {
   toggleUpdateProductModal,
   toggleCreateProductModal,
   toggleVNavbar,
-  toggleViewProductMoedal,
+  toggleViewProductModal,
 } = extraSlice.actions;
 
 export default extraSlice.reducer;

@@ -82,7 +82,6 @@ export const createNewProduct = (data) => async (dispatch) => {
     dispatch(productSlice.actions.createProductRequest());
 
     const res = await axiosInstance.post("/product/admin/create", data);
-
     dispatch(productSlice.actions.createProductSuccess(res.data.product));
 
     toast.success(res.data.message || "Product Created Successfully.");
@@ -110,13 +109,19 @@ export const fetchAllProducts =
   };
 
 // Update Product
-export const updateProduct = (data, id) => async (dispatch) => {
+export const updateProduct = (id, data) => async (dispatch) => {
+  console.log(data, "data in product ");
+  console.log(id, "id in product ");
   try {
+    console.log(data, "in product admin");
+    console.log({ id, data }, "in product admin id");
     dispatch(productSlice.actions.updateProductRequest());
 
-    const res = await axiosInstance.put(`/product/admin/update/${id}`, data);
-
-    dispatch(productSlice.actions.updateProductSuccess(res.data.updateProduct));
+    const res = await axiosInstance.put(
+      `/product/admin/product-update/${id}`,
+      data,
+    );
+    dispatch(productSlice.actions.updateProductSuccess(res.data.updatedProduct));
 
     toast.success(res.data.message || "Product updated Successfully.");
     dispatch(toggleUpdateProductModal());
