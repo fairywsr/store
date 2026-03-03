@@ -2,8 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
 import { toggleAIModal } from "./popupSlice";
-import { act } from "react";
-// 14: 00
+
 export const fetchAllProducts = createAsyncThunk(
   "/product/fetchAll",
   async (
@@ -113,8 +112,6 @@ export const fetchproductWithAI = createAsyncThunk(
     }
   },
 );
-
-const { authUser } = useSelector((state) => state.auth);
 
 const productSlice = createSlice({
   name: "product",
