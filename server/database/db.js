@@ -1,24 +1,25 @@
 import { config } from "dotenv";
 
-config({
-  path: "./.env",
-});
+config();
 import pkg from "pg";
+
+console.log("🔍 Checking DATABASE_URL...");
+console.log(process.env.DATABASE_URL?.substring(0, 20) + "..."); // Security ke liye partial
+
 const { Client } = pkg;
 
 const database = new Client({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT,
+  connectionString: process.env.DATABASE_URL, // ✅ Sirf yeh chahiye!
+  ssl: {
+    require: true, // Neon requires SSL
+  },
 });
 
 try {
   await database.connect();
-  console.log(`Connected to database successfully`);
+  console.log(`✅ Connected to database successfully`);
 } catch (error) {
-  console.error(`database connection failed: ${error}`);
+  console.error(`❌ Database connection failed: ${error.message}`);
   process.exit(1);
 }
 
