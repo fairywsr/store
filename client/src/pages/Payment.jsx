@@ -17,7 +17,7 @@ const Payment = () => {
   useEffect(() => {
     loadStripe(
       import.meta.STRIPE_FRONTEND ||
-        "pk_test_51S3XdJPX8tAvUCDjNsA0QZsLw0awMe8qAoT21WNp4bOxbiKOpGAXPI2grfNA08WCpRprLMorboIGYLUGyP6W9J1800Kci88DoV",
+      "pk_test_51S3XdJPX8tAvUCDjNsA0QZsLw0awMe8qAoT21WNp4bOxbiKOpGAXPI2grfNA08WCpRprLMorboIGYLUGyP6W9J1800Kci88DoV",
     )
       .then((stripe) => setStripePromise(stripe))
       .catch((err) => console.log("Error in payment stripe page", err));
@@ -25,7 +25,7 @@ const Payment = () => {
 
   const dispatch = useDispatch();
   const { cart } = useSelector((state) => state.cart);
-  const { orderStep } = useSelector((state) => state.order);
+  const { orderStep, placingOrder } = useSelector((state) => state.order);
   const [shippingDetails, setShippingDetails] = useState({
     fullName: "",
     state: "Karachi",
@@ -105,16 +105,14 @@ const Payment = () => {
               <div className="flex items-center space-x-4">
                 {/* Step 1 */}
                 <div
-                  className={`flex items-center space-x-2 ${
-                    orderStep >= 1 ? "text-primary" : "text-muted-foreground"
-                  }`}
+                  className={`flex items-center space-x-2 ${orderStep >= 1 ? "text-primary" : "text-muted-foreground"
+                    }`}
                 >
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      orderStep >= 1
-                        ? "gradient-primary text-primary-foreground"
-                        : "bg-secondary"
-                    }`}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center ${orderStep >= 1
+                      ? "gradient-primary text-primary-foreground"
+                      : "bg-secondary"
+                      }`}
                   >
                     {orderStep > 1 ? <Check className="w-5 h-5" /> : "1"}
                   </div>
@@ -123,23 +121,20 @@ const Payment = () => {
 
                 {/* Line */}
                 <div
-                  className={`w-12 h-px ${
-                    orderStep >= 2 ? "bg-primary" : "bg-border"
-                  }`}
+                  className={`w-12 h-px ${orderStep >= 2 ? "bg-primary" : "bg-border"
+                    }`}
                 />
 
                 {/* Step 2 */}
                 <div
-                  className={`flex items-center space-x-2 ${
-                    orderStep >= 2 ? "text-primary" : "text-muted-foreground"
-                  }`}
+                  className={`flex items-center space-x-2 ${orderStep >= 2 ? "text-primary" : "text-muted-foreground"
+                    }`}
                 >
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      orderStep >= 2
-                        ? "gradient-primary text-primary-foreground"
-                        : "bg-secondary"
-                    }`}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center ${orderStep >= 2
+                      ? "gradient-primary text-primary-foreground"
+                      : "bg-secondary"
+                      }`}
                   >
                     2
                   </div>
@@ -312,9 +307,17 @@ const Payment = () => {
 
                     <button
                       type="submit"
-                      className="w-full py-3 gradient-primary text-primary-foreground rounded-lg hover:glow-=on-hover animate-smooth font-semibold"
+                      disabled={placingOrder}
+                      className="flex justify-center items-center gap-2 w-full py-3 gradient-primary text-primary-foreground rounded-lg hover:glow-on-hover animate-smooth font-semibold"
                     >
-                      Continue to payment
+                      {placingOrder ? (
+                        <>
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <span>Processing...</span>
+                        </>
+                      ) : (
+                        "Continue to payment"
+                      )}
                     </button>
                   </form>
                 ) : (

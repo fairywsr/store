@@ -24,28 +24,37 @@ const PaymentForm = () => {
       return;
     }
     setIsProcessing(true);
+    setErrorMessage("");
 
-    const cardElement = elements.getElement(CardElement);
-    const { error, paymentIntent } = await stripe.confirmCardPayment(
-      clientSecret,
-      {
-        payment_method: {
-          card: cardElement,
+    try {
+      const cardElement = elements.getElement(CardElement);
+      const { error, paymentIntent } = await stripe.confirmCardPayment(
+        clientSecret,
+        {
+          payment_method: {
+            card: cardElement,
+          },
         },
-      },
-    );
+      );
 
-    if (error) {
-      setErrorMessage(error);
-    } else if (paymentIntent && paymentIntent.status === "succeeded") {
-      toast.success("Payment SuccessFul.");
-      navigateTo("/");
+      if (error) {
+        setErrorMessage(error.message);
+        setIsProcessing(false);
+      } else if (paymentIntent && paymentIntent.status === "succeeded") {
+        toast.success("Payment Successful.");
+        dispatch(toggleOrderStep());
+        dispatch(clearCart());
+        setIsProcessing(false);
+        navigateTo("/");
+      } else {
+        setIsProcessing(false);
+      }
+    } catch (err) {
+      setErrorMessage("An unexpected error occurred.");
+      setIsProcessing(false);
     }
-
-    setIsProcessing(false);
-    dispatch(toggleOrderStep);
-    dispatch(clearCart());
   };
+
   return (
     <>
       <form onSubmit={handleSubmit} className="glass-panel">
