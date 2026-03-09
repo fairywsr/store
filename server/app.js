@@ -27,7 +27,7 @@ app.post(
   "/api/v1/payment/webhook",
   express.raw({ type: "application/json" }),
   async (req, res) => {
-    const signature = req.headers("stripe-signatures");
+    const signature = req.headers["stripe-signatures"];
     let event;
     try {
       event = Stripe.webhooks.constructEvent(
@@ -55,7 +55,7 @@ app.post(
 
         await database.query(
           `
-            UPDATE orders SET paid_at = NOW() WHERE ID + $1 RETURNING *
+            UPDATE orders SET paid_at = NOW() WHERE id = $1 RETURNING *
             `,
           [paymentTableUpdateResult.rows[0].order_id],
         );
@@ -93,10 +93,14 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(
   fileUpload({
-    tempFileDir: "./uploads",
+    tempFileDir: "/tmp",
     useTempFiles: true,
   }),
 );
+
+app.get("/", (req, res) => {
+  res.send("Server is running!");
+});
 
 app.use("/api/v1/auth", userRouter);
 app.use("/api/v1/product", productRouter);
